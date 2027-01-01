@@ -24,7 +24,7 @@ The exam is in Chinese, so the questions, explanations and interface are in Chin
 - **Teach from it**: step through an explanation on a projector with the left and right arrow keys.
 - **Cheat sheet**: everything worth memorising for the ten types, on one printable page.
 
-It works on phones and computers. There is no login and it collects no data.
+It works on phones and computers. There is no login and it collects no data. When it opens, it asks floflo.me which country the visitor is in, only to choose the right Flowith link, and it does not save the answer.
 
 ## Make one with your own name on it
 
