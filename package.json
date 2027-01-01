@@ -1,0 +1,17 @@
+{
+  "name": "gongkao-3d",
+  "version": "1.0.0",
+  "description": "公考立体图推：题目会从纸上站起来的专项卷",
+  "license": "MIT",
+  "repository": "github:flowith-ai/gongkao-3d",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "polygon-clipping": "^0.15.7",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

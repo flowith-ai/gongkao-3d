@@ -1,0 +1,4 @@
+# 在仓库根目录里 `. tools/env`。CH 是 Chrome 或 Chromium 的路径，先设好就用你设的
+[ -f .work/env ] && . ./.work/env
+export CH="${CH:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+export PATH="$PWD/.work/bin:$PWD/.work/node/bin:$PATH"

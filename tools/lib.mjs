@@ -1,0 +1,6 @@
+// 小服务＋浏览器：其他脚本共用
+import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';
+const ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg'};
+export async function serve(dir='web'){const root=path.resolve(dir);const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');await new Promise(r=>s.on('listening',r));return{s,url:`http://127.0.0.1:${s.address().port}/`}}
+export async function browser(){return chromium.launch({executablePath:process.env.CH,timeout:60000,args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist']})}
+export async function page(b,W,H,url,o={}){const p=await b.newPage({viewport:{width:+W,height:+H},...o});p.setDefaultTimeout(90000);p.on('pageerror',e=>console.log('PERR',e.stack.slice(0,600)));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&console.log(m.text().slice(0,300)));await p.goto(url);await p.waitForFunction('window.ok');return p}

@@ -1,0 +1,13 @@
+// node make.mjs params.json out  →  out/paper.html（一个文件，双击就能开）＋ out/answers.md
+import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {pick,ORDER,TYPES} from './app/pick.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),[pf,out='out']=process.argv.slice(2);const die=m=>{console.error('params.json: '+m);process.exit(1)};
+const P=JSON.parse(fs.readFileSync(pf,'utf8'));const str=(k,n)=>{const v=String(P[k]??'').replace(/\s+/g,' ').trim();if([...v].length>n)die(`${k} is longer than ${n} characters`);return v};
+const org=str('org',24),title=str('title',22);const MIX={all:Object.fromEntries(ORDER.map(t=>[t,1])),box:{fold:4,turn:3,patch:2,tet:1},cut:{sect:5,hol:5},blocks:{view:3,top:3,pack:2,grey:2}};
+let counts=MIX[P.mix||'all'];if(P.counts){counts={};for(const[k,v]of Object.entries(P.counts)){if(!ORDER.includes(k))die(`counts.${k} is not one of ${ORDER.join(', ')}`);if(!Number.isInteger(v)||v<0)die(`counts.${k} must be a whole number`);counts[k]=v}}if(!counts)die(`mix must be one of ${Object.keys(MIX).join(', ')}`);
+const total=Object.values(counts).reduce((a,b)=>a+b,0);if(total<1||total>40)die('the paper needs 1 to 40 questions');
+const seed=Number.isInteger(P.seed)?P.seed:[...`${org}|${title}`].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261);const {p,list}=pick(counts,seed);if(list.length!==total)die('not enough different questions of one type; lower its count');
+const rd=f=>fs.readFileSync(path.join(here,'app',f)),b64=f=>rd(f).toString('base64');const css=rd('style.css').toString().replace(/url\((serif|hand)\.woff2\)/g,(_,n)=>`url(data:font/woff2;base64,${b64(n+'.woff2')})`);
+const cfg=JSON.stringify({org,...(title&&{title}),p}).replace(/</g,'\\u003c');const js=rd('app.js').toString().replace(/<\/script/gi,'<\\/script');
+const html=rd('index.html').toString().replace('<link rel="stylesheet" href="style.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="app.js"></script>',()=>`<script>window.PAPER=${cfg}</script><script type="module">${js}</script>`);
+fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'paper.html'),html);fs.writeFileSync(path.join(out,'answers.md'),`# ${org?org+' ':''}${title||'判断推理 · 立体图形专项'} 答案和讲解\n\n`+list.map(q=>`**${q.no}. ${q.type}，选 ${q.answer}。** ${q.steps.map((s,i)=>`（${i+1}）${s}`).join('')}`).join('\n\n')+'\n');
+console.log(JSON.stringify({ok:true,file:path.join(out,'paper.html'),mb:+(html.length/1048576).toFixed(2),org,title:title||'判断推理 · 立体图形专项',questions:total,answers:list.map(q=>`${q.no}${q.answer}`).join(' '),types:Object.fromEntries(Object.entries(counts).filter(e=>e[1]).map(([k,v])=>[TYPES[k],v]))},null,1));
