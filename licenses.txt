@@ -1,4 +1,4 @@
-网页 app.js 里打包了下面几个库，许可原文如下。
+The libraries below are bundled into app.js. Their license texts follow.
 
 ============================================================
 three 0.180.0  https://www.npmjs.com/package/three
