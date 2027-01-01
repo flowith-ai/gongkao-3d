@@ -1,4 +1,4 @@
-// 平面图：题面、选项、打印共用。单位＝厘米，y 向下。figs(q) 给出每张图的大小、画法和原点，三维那边按同一个原点“立起来”
+// Flat figures, shared by questions, options and print. Centimetres, y down. figs(q) gives each figure's size, painter and origin; the 3D side stands it up from the same origin
 import * as G from './geo.js';import {TP} from './gen.js';import {SOL,HOL} from './solids.js';
 export const INK='#1c1b1a',RED='#c8321f',W=17.4,H=4.75;const LW=.028;
 export const SERIF='"QSerif","Songti SC","SimSun",serif',HAND='"QHand","Kaiti SC",cursive';
@@ -8,16 +8,16 @@ export function wrap(c,s,size,w,first=0){const no='，。？、）：；”',out
 const path=(c,p,close=1)=>{p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));close&&c.closePath()};
 const line=(c,...p)=>{c.beginPath();path(c,p,0);c.stroke()};
 const pen=(c,w=LW,col=INK)=>{c.lineWidth=w;c.strokeStyle=col;c.fillStyle=col;c.lineJoin='round';c.lineCap='round'};
-// 图案：在 1×1 的格子里（中心为原点，y 向下）
+// Patterns, drawn in a 1×1 cell (origin at the centre, y down)
 export function sym(c,s,rot=0,lw=.034,col=INK,base){c.save();c.rotate(rot*Math.PI/2);pen(c,lw,col);const st=()=>{if(!base)return c.stroke();c.save();c.setTransform(base);c.lineWidth=LW;c.stroke();c.restore()},line=(c,...p)=>{c.beginPath();path(c,p,0);st()};const f=(...p)=>{c.beginPath();path(c,p);c.fill()};
  if(s==='tri')f([-.5,-.5],[.5,-.5],[-.5,.5]);if(s==='dia')line(c,[-.5,.5],[.5,-.5]);if(s==='dot'){c.beginPath();c.arc(-.25,-.25,.115,0,7);c.fill()}if(s==='cir'){c.beginPath();c.arc(0,0,.25,0,7);st()}if(s==='plus'){line(c,[0,-.5],[0,.5]);line(c,[-.5,0],[.5,0])}
  if(s==='bars'){line(c,[-.5,-.16],[.5,-.16]);line(c,[-.5,.16],[.5,.16])}if(s==='half')f([-.5,-.5],[.5,-.5],[.5,0],[-.5,0]);if(s==='arrow'){line(c,[0,.32],[0,-.1]);f([0,-.36],[.17,-.05],[-.17,-.05])}if(s==='tee'){line(c,[-.5,-.12],[.5,-.12]);line(c,[0,-.12],[0,.5])}if(s==='sq')f([-.17,-.17],[.17,-.17],[.17,.17],[-.17,.17]);if(s==='ell'){line(c,[-.17,-.5],[-.17,.17],[.5,.17])}
  if(s==='?')txt(c,'?',0,.2,.6,{a:'center',c:RED,w:600});c.restore()}
-// 四面体每面的图案：pts 三个角，k 指向第几个角
+// Pattern on a tetrahedron face: pts are its three corners, k is the corner it points to
 export function tpat(c,s,pts,k,lw=.03,col=INK){const m=[0,1].map(i=>(pts[0][i]+pts[1][i]+pts[2][i])/3),P=pts[k??0],A=pts[((k??0)+1)%3],B=pts[((k??0)+2)%3],L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];pen(c,lw,col);if(s==='cor'){c.beginPath();path(c,[P,L(P,A,.46),L(P,B,.46)]);c.fill()}if(s==='hol'){const q=L(m,P,.38);const t=[P,A,B].map(p=>[q[0]+(p[0]-m[0])*.26,q[1]+(p[1]-m[1])*.26]);c.beginPath();path(c,t);c.stroke()}if(s==='mid')line(c,P,L(A,B,.5));const e=Math.hypot(P[0]-A[0],P[1]-A[1]);if(s==='dot'){const q=L(m,P,.5);c.beginPath();c.arc(q[0],q[1],e*.075,0,7);c.fill()}if(s==='ctr'){c.beginPath();c.arc(m[0],m[1],e*.13,0,7);c.stroke()}}
 export const OBF=G.OB,OBR=[0,.34];
 const pj=(ob,u)=>(x,y,z)=>[u*(x-ob[0]*z),-u*(y-ob[1]*z)];
-// 积木线稿。o:{grey:Set, lab:Map, seam}
+// Line drawing of blocks. o:{grey:Set, lab:Map, seam}
 export function blocks(c,cells,u,o={}){const S=G.pset(cells),P=pj(OBF,u);const L=[...cells].sort((a,b)=>(a[0]*OBF[0]+a[1]*OBF[1]+a[2])-(b[0]*OBF[0]+b[1]*OBF[1]+b[2]));const has=p=>S.has(G.K(p));
  for(const p of L){const[x,y,z]=p;for(const v of G.VIEW){if(has(G.add(p,v.n)))continue;const o0=[x+.5,y+.5,z+.5],ct=G.add(o0,G.mul(v.n,.5));const cn=(a,b)=>P(...G.add(ct,G.add(G.mul(v.r,a/2),G.mul(v.u,b/2))));c.beginPath();path(c,[cn(-1,-1),cn(1,-1),cn(1,1),cn(-1,1)]);c.fillStyle=o.grey?.has(G.K(p))?'#8f8d89':'#fff';c.fill();pen(c,o.lw||LW);
   for(const[d,a,b]of[[v.r,[1,-1],[1,1]],[G.neg(v.r),[-1,-1],[-1,1]],[v.u,[-1,1],[1,1]],[G.neg(v.u),[-1,-1],[1,-1]]]){const q=G.add(p,d);if(o.seam===false&&has(q)&&!has(G.add(q,v.n)))continue;line(c,cn(...a),cn(...b))}
@@ -39,7 +39,7 @@ export function cubePic(c,o,u,q=-1){const P=pj(OBF,u);G.VIEW.forEach((v,k)=>{con
 export function netPic(c,net,u,o={}){net.cells.forEach(([x,y],i)=>{c.save();c.translate((x+.5)*u,(y+.5)*u);c.scale(u,u);if(!o.clear){c.fillStyle=o.fill?.(i)||'#fff';c.fillRect(-.5,-.5,1,1)}if(o.sym!==false){if(i===o.q){if(!o.noq)sym(c,'?')}else sym(c,net.sym[i],net.rot[i],.036/u)}pen(c,LW/u);c.strokeRect(-.5,-.5,1,1);c.restore()})}
 export function viewPic(c,g,u,grid){pen(c,LW*1.1);const L=grid?[]:G.vlines(g);if(grid)g.forEach((r,y)=>r.forEach((v,x)=>{if(v!=null)c.strokeRect(x*u,y*u,u,u)}));for(const[a,b,d,e]of L)line(c,[a*u,b*u],[d*u,e*u])}
 const hist=(h,H=3)=>Array.from({length:H},(_,r)=>h.map(n=>H-r<=n?1:null));
-// 每张图：{id,w,h,org:[x,y]（图内原点）,draw(c)（已移到原点）,label,u,ob}
+// Each figure: {id,w,h,org:[x,y] (origin inside the figure),draw(c) (already moved to the origin),label,u,ob}
 function box3(cells,u){const d=G.pdim(cells);return{w:u*(d[0]+OBF[0]*d[2]),h:u*(d[1]+OBF[1]*d[2]),org:[u*OBF[0]*d[2],u*d[1]]}}
 function solidBox(k,u){const ob=isRound(k)?OBR:OBF,P=pj(ob,u),p=(SOL[k]||HOL[k]).out.flat().map(v=>P(...v)),x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{w:Math.max(...x)-Math.min(...x),h:Math.max(...y)-Math.min(...y),org:[-Math.min(...x),-Math.min(...y)],ob}}
 export function figs(q,big=1){const F=[],opt=(k,f)=>F.push({id:'o'+k,k,label:'ABCD'[k],...f}),stem=(id,f)=>F.push({id,...f});const T=q.type;

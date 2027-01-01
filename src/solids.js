@@ -1,4 +1,4 @@
-// 截面题的立体、能切出的样子（真实平面）、切不出的样子（带理由）。所有立体放在 y∈[0,2]，中轴在原点
+// Solids for the section questions: shapes a plane can cut (with the real plane) and shapes it cannot (with the reason). All sit in y∈[0,2], axis at the origin
 import {HULL} from './geo.js';
 const S3=Math.sqrt(3),arc=(cx,cy,rx,ry,a,b,n=40)=>Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*Math.PI/180;return[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]});
 const R=(w,h,cx=0,cy=0)=>[[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]];
@@ -35,7 +35,7 @@ tri:{n:'正三棱柱',f:5,out:HULL.tri(),rule:'截面的每条边都落在一个
 tet:{n:'正四面体',f:4,out:HULL.tet(),rule:'截面的每条边都落在一个面上。四面体只有 4 个面，截面最多 4 条边。',can:[
  {n:'等边三角形',pl:{n:[0,1,0],d:.55},how:'平行于底面，横着切。'},{n:'正方形',pl:{n:[0,1.25*Math.SQRT2,1.25],d:0,mid:1},how:'平行于一对不相交的棱，切在正中间。'},{n:'长方形',pl:{n:[0,1.25*Math.SQRT2,1.25],d:0,mid:.62},how:'平行于一对不相交的棱，但偏离正中间。'},{n:'等腰梯形',pl:{n:[0,.35,1],d:.33},how:'从一个面斜切进底面，两条平行边一长一短。'}],cant:[
  {n:'五边形',g:[[reg(5,.92)]],why:'一共 4 个面，最多切出 4 条边。'},{n:'六边形',g:[[reg(6,.9,0)]],why:'一共 4 个面，最多切出 4 条边。'}]}};
-{// 四面体的正方形截面：平行于棱 V0–顶 和 V1–V2。法向＝两棱叉乘，d 取两棱之间
+{// Square section of a tetrahedron: parallel to edges V0–apex and V1–V2. The normal is their cross product, d lies between them
  const p=[0,1,2].map(i=>[1.25*Math.sin(i*2*Math.PI/3),0,1.25*Math.cos(i*2*Math.PI/3)]),A=[0,1.25*Math.SQRT2,0];const a=A.map((v,i)=>v-p[0][i]),b=p[2].map((v,i)=>v-p[1][i]);
  const n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=q=>n[0]*q[0]+n[1]*q[1]+n[2]*q[2];for(const c of SOL.tet.can)if(c.pl.mid){const k=c.pl.mid/2;c.pl={n,d:D(p[0])*(1-k)+D(p[1])*k}}}
 const ringG=(o,i,dx=0)=>[[arc(0,0,o[0],o[1],0,360,64).slice(0,-1),arc(dx,0,i[0],i[1],0,360,64).slice(0,-1)]];

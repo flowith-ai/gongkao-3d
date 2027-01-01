@@ -1,7 +1,7 @@
 {
   "name": "gongkao-3d",
   "version": "1.0.0",
-  "description": "公考立体图推：题目会从纸上站起来的专项卷",
+  "description": "Spatial reasoning practice for China's civil service exam, on a paper whose questions stand up from the page",
   "license": "MIT",
   "repository": "github:flowith-ai/gongkao-3d",
   "private": true,

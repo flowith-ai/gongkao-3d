@@ -1,4 +1,4 @@
-// 给 make.mjs 用：配题、核对答案（打包成 pick.mjs）
+// Used by make.mjs: picks questions and checks answers (bundled as pick.mjs)
 import {make,ORDER,TYPES,AL} from '../src/gen.js';import {BANK} from '../src/bank.js';
 export {ORDER,TYPES};
 export function pick(counts,seed){let s=seed>>>0||1;const r=()=>{s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9>>>0;return(s^s>>>13)>>>0};const L=[];

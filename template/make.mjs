@@ -1,4 +1,4 @@
-// node make.mjs params.json out  →  out/paper.html（一个文件，双击就能开）＋ out/answers.md
+// node make.mjs params.json out  →  out/paper.html (one file, double-click to open) + out/answers.md
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {pick,ORDER,TYPES} from './app/pick.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),[pf,out='out']=process.argv.slice(2);const die=m=>{console.error('params.json: '+m);process.exit(1)};
 const P=JSON.parse(fs.readFileSync(pf,'utf8'));const str=(k,n)=>{const v=String(P[k]??'').replace(/\s+/g,' ').trim();if([...v].length>n)die(`${k} is longer than ${n} characters`);return v};

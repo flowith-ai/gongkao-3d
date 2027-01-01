@@ -1,4 +1,4 @@
-// 速查表：一屏（一张 A4 多一点）装下十类题要背的
+// Cheat sheet: what to memorise for all ten types, on about one A4 page
 import * as G from './geo.js';import {SOL,HOL} from './solids.js';import {make,ORDER,TYPES} from './gen.js';import {shape,gbox,solid,isRound,OBR,OBF,netPic,cubePic,viewPic,blocks,hist,tpat,txt,pen,path,RED,HAND,figs,sym} from './draw.js';import {METHOD,SOLN,HOLN} from './content.js';
 export function pic(w,h,s,draw,cap){const f=document.createElement('figure'),c=document.createElement('canvas'),d=Math.max(2,Math.min(3,devicePixelRatio||1)),p=.08;c.className='f';c.width=Math.ceil((w+2*p)*s*d);c.height=Math.ceil((h+2*p)*s*d);c.style.width=(w+2*p)*s+'px';const x=c.getContext('2d');x.scale(s*d,s*d);x.translate(p,p);draw(x);f.append(c);if(cap){const t=document.createElement('figcaption');t.innerHTML=cap;f.append(t)}return f}
 const FILL=['#ffffff','#dcd8ce','#f0b9ad'];
@@ -8,9 +8,9 @@ export const solidPic=(k,s=30,cap)=>{const ob=isRound(k)?OBR:OBF,S=SOL[k]||HOL[k
 const el=(t,h,...k)=>{const e=document.createElement(t);if(h)e.innerHTML=h;e.append(...k);return e};const row=(...k)=>{const e=el('div','',...k);e.className='figs';return e};
 const dots=(x,p,r=.12)=>{x.fillStyle=RED;for(const[a,b]of p){x.beginPath();x.arc(a,b,r,0,7);x.fill()}};
 const tetSec=()=>el('section','<h3>四面体的两种展开图</h3>',row(...['tri','strip'].map(sh=>{const t=G.tetNet(sh,[0,1,2,3],0),z=p=>[p[0],t.h-p[1]];return pic(t.w,t.h,62,x=>{pen(x,.03);for(const a of t){x.beginPath();path(x,a.pts.map(z));x.stroke()}if(sh==='tri'){const all=t.flatMap(a=>a.pts);dots(x,all.filter(p=>all.filter(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.01).length===1).map(z),.09)}else{const e=[];for(const a of t)for(let i=0;i<3;i++){const p=a.pts[i],s=a.pts[(i+1)%3];if(Math.abs(p[1]-s[1])>.3&&t.filter(b=>[p,s].every(c=>b.pts.some(d=>Math.hypot(d[0]-c[0],d[1]-c[1])<.01))).length===1)e.push([z(p),z(s)])}pen(x,.09,RED);for(const l of e){x.beginPath();path(x,l,0);x.stroke()}}},sh==='tri'?'三个尖角是同一个点':'两条红边是同一条棱')})),el('p','四面体没有相对面，任意两个面都挨着。比的时候用同一个面做底，重新摊开。'));
-// 反推俯视图：上边、旁边写层数，格子里写小的那个；够不到的那一列圈出来
+// Infer the top view: heights along the top and side, the smaller one in each cell; a column that cannot reach is circled
 export const topPic=(q,k,s=34)=>{const o=q.opts[k].o,h=(z,b)=>o[z][b]?Math.min(q.F[b],q.L[z]):0;const bf=q.F.map((n,b)=>Math.max(...o.map((_,z)=>h(z,b)))<n),bl=q.L.map((n,z)=>Math.max(...o[z].map((_,b)=>h(z,b)))<n);return pic(q.F.length+.5,q.L.length+.5,s,x=>{x.translate(.5,.5);viewPic(x,o.map(r=>r.map(v=>v?1:null)),1,1);const ring=(a,b)=>{x.strokeStyle=RED;x.lineWidth=.05;x.beginPath();x.arc(a,b,.23,0,7);x.stroke()};q.F.forEach((n,i)=>{txt(x,String(n),i+.5,-.12,.5,{a:'center',c:RED,f:HAND});if(bf[i])ring(i+.5,-.27)});q.L.forEach((n,i)=>{txt(x,String(n),-.25,i+.68,.5,{a:'center',c:RED,f:HAND});if(bl[i])ring(-.25,i+.52)});o.forEach((r,z)=>r.forEach((a,b)=>a&&txt(x,String(h(z,b)),b+.5,z+.72,.62,{a:'center',c:RED,f:HAND})))})};
-// 「动手」页右栏：拿这道题自己的图和数，把考场上要看的摆出来
+// Right column of the hands-on tab: this question's own figures and numbers, laid out the way you would look at them in the exam
 const nbr=(B,p)=>B.filter(z=>Math.abs(z[0]-p[0])+Math.abs(z[1]-p[1])+Math.abs(z[2]-p[2])===1).length;
 export function aid(q,k=q.ans,ph){const r=el('div'),ul=a=>el('ul',a.map(s=>`<li>${s}</li>`).join('')),tab=(h,b)=>{const t=el('table',`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b.map(c=>`<tr class="${c.c||''}">${c.v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>`);t.className='aid';return t};
  if(q.type==='tet')r.append(tetSec());

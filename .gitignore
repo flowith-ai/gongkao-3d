@@ -1,7 +1,5 @@
 .DS_Store
 node_modules/
 .work/
-rec/out/
 template/out/
 __pycache__/
-交付/

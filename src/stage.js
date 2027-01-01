@@ -1,4 +1,4 @@
-// 舞台：垫板、卷子、灯、镜头。每帧用多个抖动的灯位和镜头位置各拍一次再平均，得到真实的面光软影、环境遮蔽、景深和抗锯齿；画面静止后继续累积
+// The stage: mat, paper, lights, camera. Each frame averages several shots with jittered light and lens positions, which gives soft area shadows, ambient occlusion, depth of field and antialiasing; it keeps accumulating once the picture is still
 import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const COL={red:'#c8321f',ink:'#1c1b1a',paper:'#faf8f3',mat:'#1f5647',grey:'#6f6e6b'};
 const hal=(i,b)=>{let f=1,r=0;i++;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
@@ -22,14 +22,14 @@ export class Stage{
   {const c=cv(1024,1024),x=c.getContext('2d');x.fillStyle='#4a3527';x.fillRect(0,0,1024,1024);for(let i=0;i<900;i++){const y=Math.random()*1024;x.strokeStyle=`rgba(${Math.random()<.5?'22,12,7':'128,92,64'},${Math.random()*.11})`;x.lineWidth=.6+Math.random()*2.4;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(300,y+Math.random()*16-8,700,y+Math.random()*16-8,1024,y);x.stroke()}const t=tex(c,{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping});t.repeat.set(3,5);const d=new T.Mesh(new T.PlaneGeometry(260,200),new T.MeshStandardMaterial({map:t,roughness:.62}));d.rotation.x=-Math.PI/2;d.position.y=-.62;d.receiveShadow=true;g.add(d)}
   const MW=64,MH=46;{const S=this.lite?26:40,c=cv(MW*S,MH*S),x=c.getContext('2d');x.fillStyle='#1d5245';x.fillRect(0,0,c.width,c.height);const n=x.getImageData(0,0,c.width,c.height);for(let i=0;i<n.data.length;i+=4){const k=(Math.random()-.5)*9;n.data[i]+=k;n.data[i+1]+=k;n.data[i+2]+=k}x.putImageData(n,0,0);x.strokeStyle='rgba(206,228,196,.5)';x.fillStyle='rgba(206,228,196,.72)';x.font=`${S*.62}px Helvetica,Arial`;x.textAlign='center';const m=2,w=MW-4,h=MH-4;for(let i=0;i<=w;i++){x.lineWidth=i%5?S*.018:S*.045;x.globalAlpha=i%5?.42:.9;x.beginPath();x.moveTo((m+i)*S,m*S);x.lineTo((m+i)*S,(m+h)*S);x.stroke();if(i%5===0){x.fillText(i,(m+i)*S,(MH-.95)*S);x.fillText(i,(m+i)*S,1.55*S)}}for(let i=0;i<=h;i++){x.lineWidth=i%5?S*.018:S*.045;x.globalAlpha=i%5?.42:.9;x.beginPath();x.moveTo(m*S,(m+i)*S);x.lineTo((m+w)*S,(m+i)*S);x.stroke();if(i%5===0&&i)x.fillText(i,1.2*S,(MH-m-i+.22)*S)}
    this.matTex=tex(c);const sh=new T.Shape(),R=1.4,a=MW/2,b=MH/2;sh.moveTo(-a+R,-b).lineTo(a-R,-b).quadraticCurveTo(a,-b,a,-b+R).lineTo(a,b-R).quadraticCurveTo(a,b,a-R,b).lineTo(-a+R,b).quadraticCurveTo(-a,b,-a,b-R).lineTo(-a,-b+R).quadraticCurveTo(-a,-b,-a+R,-b);const G=new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:10});const uv=G.attributes.uv,p=G.attributes.position;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/MW+.5,p.getY(i)/MH+.5);const k=new T.Mesh(G,this.matMat=new T.MeshStandardMaterial({map:this.matTex,roughness:.78}));k.rotation.x=-Math.PI/2;k.position.y=-.52;k.receiveShadow=k.castShadow=true;g.add(k);this.MW=MW;this.MH=MH}
-  // 钢尺
+  // Steel ruler
   {const c=cv(1550,150),x=c.getContext('2d');x.fillStyle='#b9bcbd';x.fillRect(0,0,1550,150);for(let i=0;i<500;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'60,60,64'},${Math.random()*.08})`;x.fillRect(0,Math.random()*150,1550,.8)}x.fillStyle='#222';x.font='26px Helvetica,Arial';for(let i=0;i<=300;i++){const h=i%10===0?46:i%5===0?34:24;x.fillRect(25+i*5,0,1.3,h);if(i%10===0)x.fillText(i/10,25+i*5-(i>=100?14:7),74)}const m=new T.Mesh(new T.BoxGeometry(31,.1,3),new T.MeshStandardMaterial({map:tex(c),roughness:.34,metalness:.75}));m.position.set(-3,-.1,18.7);m.rotation.y=.035;m.castShadow=m.receiveShadow=true;g.add(m)}
   const std=(c,r=.5,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});const lathe=(p,m)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),28),m);o.castShadow=true;return o};
-  // 红笔：笔尖在原点，笔身朝 +y
+  // Red pen: tip at the origin, body along +y
   {const p=this.pen=new T.Group();p.add(lathe([[0,0],[.035,.06],[.09,.5],[.24,1.5],[.3,1.9]],std('#b9b6ae',.3,.8)),lathe([[.3,1.9],[.36,2],[.38,5],[.38,11.4]],std('#c8321f',.32)),lathe([[.38,11.4],[.4,11.5],[.4,13.4],[.3,13.7],[0,13.75]],std('#24211f',.45)));const k=new T.Mesh(new T.BoxGeometry(.16,3,.1),std('#d2d0cb',.25,.9));k.position.set(.46,11.9,0);k.castShadow=true;p.add(k);g.add(p)}
-  // 刻刀
+  // Craft knife
   {const p=this.knife=new T.Group();const sh=new T.Shape().moveTo(0,0).lineTo(.34,.75).lineTo(.34,1.7).lineTo(-.2,1.7).lineTo(-.2,.9).lineTo(0,0);const b=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),std('#d8dadb',.18,1));b.position.z=-.015;b.castShadow=true;p.add(b,lathe([[.12,1.4],[.3,1.7],[.34,2.4],[.26,2.6],[.36,2.9],[.36,4.4],[.3,4.6],[.3,12.4],[.22,12.7],[0,12.75]],std('#aeb1b2',.32,.85)));g.add(p)}this.rest();
-  // 一小块橡皮
+  // A small eraser
   {const e=new T.Mesh(new RoundedBoxGeometry(2.6,1,1.5,3,.14),std('#ece9e1',.85));e.position.set(26.6,.28,8);e.rotation.y=.5;e.castShadow=e.receiveShadow=true;const b=new T.Mesh(new T.BoxGeometry(1.7,1.03,1.53),std('#2b4a6b',.7));b.position.copy(e.position);b.rotation.y=.5;b.translateX(.42);b.castShadow=true;g.add(e,b)}}
  rest(){const lay=(o,x,z,a,y)=>{o.scale.setScalar(1);o.position.set(x,y,z);o.rotation.set(-Math.PI/2+.02,0,a,'YXZ');o.rotation.set(Math.PI/2,0,0);o.rotation.order='YXZ';o.rotation.y=a};lay(this.pen,25.4,-9.5,.16,.17);lay(this.knife,-25.2,-7.5,-.12,.15);this.pen.busy=this.knife.busy=false}
  resize(){const w=this.cv.clientWidth||innerWidth,h=this.cv.clientHeight||innerHeight,d=Math.min(devicePixelRatio||1,this.lite?1.75:1.6)*(this.q||1);this.w=w;this.h=h;this.r.setPixelRatio(d);this.r.setSize(w,h,false);const W=Math.round(w*d),H=Math.round(h*d);this.dpr=d;for(const k of['rt','acc'])this[k]?.dispose();const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};this.rt=new T.WebGLRenderTarget(W,H,{...o,depthBuffer:true});this.acc=new T.WebGLRenderTarget(W,H,{...o,depthBuffer:false});this.cam.aspect=w/h;this.touch()}
@@ -42,9 +42,9 @@ export class Stage{
   const u1=hal(k,2),u2=hal(k,5),q=Math.sqrt(u1*.94),b=2*Math.PI*u2+1.1;set(this.dome,new T.Vector3(q*Math.cos(b),Math.sqrt(1-q*q),q*Math.sin(b)).normalize())}
  frame(moving){if(moving||this.dirty){this.samples=0;this.dirty=false}if(this.samples>=this.maxS)return false;const n=moving?this.nMove:(this.lite?3:6);const r=this.r;for(let i=0;i<n;i++){const k=this.samples;this.place(k);this.lights(k);r.setRenderTarget(this.rt);r.clear();r.render(this.s,this.cam);this.mAdd.uniforms.t.value=this.rt.texture;this.mAdd.uniforms.a.value=1/(k+1);r.setRenderTarget(this.acc);r.render(this.sA,this.oc);this.samples++}
   r.setRenderTarget(null);this.mOut.uniforms.t.value=this.acc.texture;r.render(this.sO,this.oc);return true}
- // 屏幕坐标 → 纸面坐标（y=0）
+ // Screen position → paper position (y=0)
  pick(px,py){this.place();const v=new T.Vector3((px+0)/this.w*2-1,-(py/this.h)*2+1,.5).unproject(this.cam).sub(this.cam.position);const t=-this.cam.position.y/v.y;return t>0?[this.cam.position.x+v.x*t,this.cam.position.z+v.z*t]:null}
 }
-// 笔/刀尖放到纸面某点，身子斜着
+// Put the tip of the pen or knife on a point of the paper, leaning over
 export function hold(o,x,z,y=0,tilt=.62,yaw=.75,s=1){o.busy=true;o.scale.setScalar(s);o.position.set(x,y,z);o.rotation.order='YXZ';o.rotation.set(tilt*.55,-yaw,-tilt)}
 export {T,cv};

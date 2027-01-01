@@ -1,4 +1,4 @@
-// 小服务＋浏览器：其他脚本共用
+// A small server and a browser, shared by the other scripts
 import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';
 const ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg'};
 export async function serve(dir='web'){const root=path.resolve(dir);const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');await new Promise(r=>s.on('listening',r));return{s,url:`http://127.0.0.1:${s.address().port}/`}}

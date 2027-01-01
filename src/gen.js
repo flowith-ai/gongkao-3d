@@ -1,4 +1,4 @@
-// 出题器：种子 → 一道题。每道题出来之前都穷举验过只有一个答案（tools/check.mjs 再独立验一遍）
+// Question generator: seed → question. Each one is checked exhaustively for a single answer before it is returned (tools/check.mjs checks again, independently)
 import * as G from './geo.js';import {SOL,HOL} from './solids.js';
 const {rng,K,add,sub,app}=G;export const AL='ABCD';
 export const TYPES={fold:'折纸盒',turn:'折纸盒·辨方向',patch:'展开图补缺',tet:'四面体纸盒',sect:'截面',hol:'挖空体截面',view:'三视图',top:'反推俯视图',pack:'立体拼合',grey:'找灰块'};
@@ -33,7 +33,7 @@ function tetQ(r){return until(r,()=>{const s=r.shuf([...r.shuf(['cor','hol','mid
  if(r()<.6){kind='pt';const f=r.pick([0,1,2,3].filter(f=>T[f].p!=null));B[f].p=r.pick([0,1,2,3].filter(v=>v!==f&&v!==T[f].p));B.odd=f}else{kind='sw';const[f,g]=r.shuf([0,1,2,3].filter(f=>T[f].p!=null));const sw=v=>v===f?g:v===g?f:v;[B[f],B[g]]=[{s:T[g].s,p:sw(T[g].p)},{s:T[f].s,p:sw(T[f].p)}];for(const h of[0,1,2,3])if(h!==f&&h!==g&&B[h].p!=null)B[h].p=T[h].p;B.odd=f}
  if(G.tkey(T)===G.tkey(B))return;const a=r.i(4),sh=r.shuf(['tri','strip','tri','strip']);const nets=sh.map((shape,k)=>{const t=k===a?B:T,g=r.pick(G.TROT),turn=r.i(2),n=G.tetNet(shape,g,turn);return{shape,turn,g,tris:n,w:n.w,h:n.h,face:t}});
  if(new Set(nets.map(n=>n.shape+n.turn+n.tris.map(t=>n.face[t.f].s+(n.face[t.f].p==null?'':t.v.indexOf(n.face[t.f].p))).join())).size<4)return;
- // 用哪个面当“底”来比：选一个对称不影响的有向面，且在 T、B 里都没动过
+ // Which face to compare from: a directed face that symmetry does not blur and that moved in neither T nor B
  const keep=[0,1,2,3].find(f=>T[f].p!=null&&T[f].s===B[f].s&&T[f].p===B[f].p);if(keep===undefined)return;const fn=f=>q(TP[T[f].s].n);const df=[0,1,2,3].filter(f=>T[f].s!==B[f].s||T[f].p!==B[f].p);
  const w=kind==='pt'?`${fn(df[0])}指向了另一个角`:`${list(df.map(fn))}换了位置`;
  return{T,B,kind,keep,df,opts:nets,ans:a,why:nets.map((_,k)=>k===a?`以${fn(keep)}为准，${w}，折出来是另一个纸盒。`:'和另外两项折出来是同一个纸盒。'),steps:[{id:'corner',t:'先认重合的点和边',s:'大三角形的三个尖角，折起来是同一个点。平行四边形左右两条斜边，折起来是同一条棱。'},{id:'fold',t:'四面体没有对面',s:'任意两个面都挨着，对面排除法用不上。只能定住一个面，比其余面的方向。'},{id:'align',t:`都以${fn(keep)}为底重新摊开`,s:`四个纸盒全部把${fn(keep)}放在正中、朝同一个方向，摊成同一种展开图，再比另外三个面。`},{id:'fit',k:a,t:`${AL[a]} 不一样`,s:`另外三个完全相同。${AL[a]} 的${w}。选 ${AL[a]}。`}],stem:'以下除哪一项外，均为同一个正四面体纸盒的外表面展开图？'}})}
@@ -64,14 +64,14 @@ function packQ(r){return until(r,()=>{const sz=r.pick([[7,7,7,6],[8,7,6,6],[7,8,
  return{P,pic:pic.map(p=>p.c),n,opts,ans,why,steps:[{id:'count',t:'先数块数',s:`3×3×3 一共 27 块。27 − ${P.map(p=>p.length).join(' − ')} ＝ ${n}。${cnt.map(k=>`${AL[k]} 有 ${opts[k].n} 块，划掉。`).join('')}`},{id:'put',t:'三块先拼上',s:'从最占地方的一块开始放，剩下的洞就是答案的形状。'},{id:'hole',t:'看洞的样子',s:`洞也是 ${n} 块。记住它最长的一条和拐弯的位置，去选项里找。`},{id:'fit',k:ans,t:`${AL[ans]} 刚好填满`,s:`${same.map(k=>AL[k]).join('、')} 块数对，但怎么摆都拼不满。选 ${AL[ans]}。`}],stem:'右边哪一项能与左边给定的三个多面体，拼成一个 3×3×3 的正方体？（没有被完全挡住的小正方体）'}})}
 function greyQ(r){return until(r,()=>{const S=grow(r,CUBE3,13);if(!S)return;if(!clear(S))return;const s0=G.allSeen(S);const A=grow(r,S,6);if(!A)return;const as=G.pset(A),B=S.filter(p=>!as.has(K(p)));if(!G.linked(B))return;const sA=G.allSeen(G.pnorm(A));const pa=G.pnorm(A);if(sA.some(n=>n<SEEN))return;
  const sb=show(r,B);if(!sb||sb.c.filter(p=>G.frontClear(sb.c,p)).length<4||G.eq(sb.R.flat(),[1,0,0,0,1,0,0,0,1]))return;const vis=p=>s0[S.findIndex(q=>G.eq(q,p))]>45;const ga=r.pick(A.filter(vis)),gb=r.pick(B.filter(vis));if(!ga||!gb)return;const mn=[0,1,2].map(k=>Math.min(...A.map(p=>p[k])));const gpa=sub(ga,mn);if(sA[pa.findIndex(p=>G.eq(p,gpa))]<20)return;
- // B 里每块在图上的坐标
+ // Where each block of B sits in the drawing
  const bm=[0,1,2].map(k=>Math.min(...B.map(p=>app(sb.R,p)[k])));const pos=p=>sub(app(sb.R,p),bm);const gb2=pos(gb);const front=sb.c.filter(p=>G.frontClear(sb.c,p));if(!front.some(p=>G.eq(p,gb2)))return;const others=r.shuf(front.filter(p=>!G.eq(p,gb2))).slice(0,3);if(others.length<3)return;
- // 唯一性：①灰对灰地放进去的所有拼法里，②上落在另一个灰格的都得是同一块
+ // Uniqueness: over every way to place piece 1 grey on grey, the other grey cell must land on the same block of piece 2
  const all=G.pack(S,[pa,sb.c],400)||[];const hit=new Set();const greys=[K(ga),K(gb)];for(const[a,b]of all){const g=K(add(app(a.R,gpa),a.t));const i=greys.indexOf(g);if(i<0)continue;const tgt=greys[1-i];const m=sb.c.find(p=>K(add(app(b.R,p),b.t))===tgt);if(m)hit.add(K(m))}if(hit.size!==1||!hit.has(K(gb2)))return;
  const {opts,ans}=place(r,gb2,others);const nb=(p,c)=>G.DIR.filter(d=>c.some(q=>G.eq(q,add(p,d)))).length;const nn=opts.map(p=>nb(p,sb.c));const ng=nn[ans],uniq=nn.filter(n=>n===ng).length===1;const end=ng===1?'它是个端头，只挨着 1 块':`它挨着 ${ng} 块`;
  return{S,A,B,ga,gb,pa,gpa,pb:sb.c,RB:sb.R,bm,opts,ans,why:opts.map((_,k)=>k===ans?`位置和左图的灰块一致，${end}。`:nn[k]!==ng?`这一块挨着 ${nn[k]} 块，灰块应该挨着 ${ng} 块。`:`挨着的块数一样，但左右方向对不上。`),steps:[{id:'one',t:'先把 ① 放回去',s:'① 上有灰块，和左图的灰块对齐，它的位置就定了。'},{id:'two',t:'拿掉 ①，剩下的就是 ②',s:`左图里另一块灰的，一定在 ② 上。`},{id:'mark',t:'给灰块找记号',s:`在 ② 里，${end}。${uniq?`选项里只有 ${AL[ans]} 是这样。`:`挨着 ${ng} 块的有 ${nn.map((n,k)=>n===ng?AL[k]:'').filter(Boolean).join('、')}，再比方向。`}`},{id:'fit',k:ans,t:`转过来，是 ${AL[ans]}`,s:`把 ② 转到题目给的角度，灰块落在 ${AL[ans]}。选 ${AL[ans]}。`}],stem:`左边是由 ${S.length-2} 个白色和 2 个灰色小正方体组成的多面体，它由右边 ①、② 拼成。② 中哪一块是灰色的？（没有被完全挡住的小正方体）`}})}
 const MK={fold:r=>foldQ(r,0),turn:r=>foldQ(r,1),patch:patchQ,tet:tetQ,sect:(r,k)=>cutQ(r,SOL,Object.keys(SOL),k),hol:(r,k)=>cutQ(r,HOL,Object.keys(HOL),k),view:viewQ,top:topQ,pack:packQ,grey:greyQ};
-// 拼合和找灰块要反复试：种子就是随机数起点，题库里存的是“一次就成”的起点，出题只要几毫秒
+// These two types need many tries. The bank keeps seeds that succeed first time, so a question takes a few milliseconds
 const SLOW={pack:1,grey:1};
 export const make=(type,seed,key)=>{const r=rng(SLOW[type]?seed>>>0:seed*2654435761>>>0^type.length*977+type.charCodeAt(0)*131);r.top=!!SLOW[type];const q=MK[type](r,key);return{type,seed,...q}};
 
