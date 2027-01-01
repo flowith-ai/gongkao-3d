@@ -1,6 +1,6 @@
 # 公考立体图推
 
-[English](README.en.md) · [打开就做](https://flowith-ai.github.io/gongkao-3d/) · [在 Flowith 上做一份自己的](https://flowith.io/community/gongkao-3d)
+[English](README.en.md) · [打开就做](https://flowith-ai.github.io/gongkao-3d/) · [89 秒教学视频](https://github.com/flowith-ai/gongkao-3d/releases/download/v1.0/gongkao-3d-demo.mp4) · [在 Flowith 上做一份自己的](https://flowith.io/community/gongkao-3d)
 
 [![一张立体图推试卷，题目从纸上站起来](media/cover.jpg)](https://flowith-ai.github.io/gongkao-3d/)
 
@@ -69,7 +69,7 @@ node tools/check.mjs 10 solid      # 核对「切得出」那张表
 | `src/stage.js` | 光、影子、景深、桌面 |
 | `src/content.js` `src/sheet.js` | 考场做法、速查表 |
 | `src/main.js` | 界面 |
-| `rec/` | 教学视频怎么从页面里逐帧录出来 |
+| `rec/` | 教学视频怎么从页面里逐帧录出来。旁白音频不在仓库里，要自己生成 |
 
 改过文案要重裁字体：`zsh tools/fonts.sh`，先按脚本开头的说明准备字体文件。网址后面加 `?q=5` 直接开第 5 题，`?fold=8` 换第 1 题的种子，其他题型同理。
 

@@ -1,6 +1,6 @@
 # Gongkao 3D
 
-[中文](README.md) · [Open it](https://flowith-ai.github.io/gongkao-3d/) · [Make your own on Flowith](https://flowith.io/community/gongkao-3d)
+[中文](README.md) · [Open it](https://flowith-ai.github.io/gongkao-3d/) · [Watch the 89-second walkthrough (Chinese)](https://github.com/flowith-ai/gongkao-3d/releases/download/v1.0/gongkao-3d-demo.mp4) · [Make your own on Flowith](https://flowith.io/community/gongkao-3d)
 
 [![An exam paper whose questions stand up from the page](media/cover.jpg)](https://flowith-ai.github.io/gongkao-3d/)
 
