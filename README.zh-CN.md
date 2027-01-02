@@ -55,7 +55,21 @@ node make.mjs examples/mixed.json out
 
 设置和 `seed` 都一样，出来的永远是同一张卷。
 
-不想碰命令行，就[在 Flowith 上打开这个项目](https://flowith.io/community/gongkao-3d)，填个名字直接拿成品。
+不想碰命令行，[网页](https://flowith-ai.github.io/gongkao-3d/)上也能出卷，免费，不用登录。想要一份自己的、说句话就能改的，就[在 Flowith 上打开这个项目](https://flowith.io/community/gongkao-3d?utm_source=github&utm_medium=readme&utm_campaign=gongkao-3d)。
+
+## 让你自己的 Agent 来用
+
+Claude Code、Codex、Cursor 等都能替你出卷：
+
+```sh
+npx skills add flowith-ai/gongkao-3d
+```
+
+然后直接说要什么：
+
+> 给启明公考出一份卷子：折纸盒 5 道、截面 3 道，标题叫「第一次周测」。
+
+出卷只需要这些。如果还想给卷子配讲解配音、开课海报或短视频，你的 Agent 可以用 [Flowith](https://flowith.io/agent?utm_source=github&utm_medium=readme&utm_campaign=gongkao-3d) 来做，这个项目也是 Flowith 做的。用不用随你；要用的话，需要 Flowith 账号，会消耗积分。我们跟 Agent 说了什么都公开写在 [`SKILL.md`](template/SKILL.md) 末尾，复刻项目时可以改掉或删掉。
 
 ## 改代码
 

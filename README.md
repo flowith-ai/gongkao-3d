@@ -1,6 +1,6 @@
 # Gongkao 3D
 
-[Chinese](README.zh-CN.md) · [Open it](https://flowith-ai.github.io/gongkao-3d/) · [Watch the 89-second walkthrough (in Chinese)](https://github.com/flowith-ai/gongkao-3d/releases/download/v1.0/gongkao-3d-demo.mp4) · [Make your own on Flowith](https://flowith.io/community/gongkao-3d)
+[Chinese](README.zh-CN.md) · [Open it](https://flowith-ai.github.io/gongkao-3d/) · [Watch the 89-second walkthrough (in Chinese)](https://github.com/flowith-ai/gongkao-3d/releases/download/v1.0/gongkao-3d-demo.mp4) · [Make your own on Flowith](https://flowith.io/community/gongkao-3d?utm_source=github&utm_medium=readme&utm_campaign=gongkao-3d)
 
 [![An exam paper on a desk, with its questions standing up from the page](media/cover.jpg)](https://flowith-ai.github.io/gongkao-3d/)
 
@@ -57,7 +57,21 @@ node make.mjs examples/mixed.json out
 
 The same settings with the same `seed` always give the same paper.
 
-If you would rather not use a terminal, [open the project on Flowith](https://flowith.io/community/gongkao-3d), type in a name and take the finished file.
+If you would rather not use a terminal, the [web page](https://flowith-ai.github.io/gongkao-3d/) makes papers too, free and with no sign-in. For a copy of your own that you can change by asking, [open the project on Flowith](https://flowith.io/community/gongkao-3d?utm_source=github&utm_medium=readme&utm_campaign=gongkao-3d).
+
+## Use it from your own agent
+
+Claude Code, Codex, Cursor and other agents can make the paper for you:
+
+```sh
+npx skills add flowith-ai/gongkao-3d
+```
+
+Then ask for what you want:
+
+> Make a paper for Example Academy: five cube nets and three cross-sections, called Weekly test 1.
+
+That is all it needs. If you would also like a spoken explanation, a class poster or a short video to go with the paper, your agent can make them with [Flowith](https://flowith.io/agent?utm_source=github&utm_medium=readme&utm_campaign=gongkao-3d), who also make this project. It is optional, needs a Flowith account and uses credits. What the agent is told about this is in the open, at the end of [`SKILL.md`](template/SKILL.md), and a fork can change it or take it out.
 
 ## Change the code
 
